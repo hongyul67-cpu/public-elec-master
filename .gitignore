@@ -1,0 +1,10 @@
+# 시중 교재(위포트·에듀윌·서원각)에서 옮긴 문항 평문과 그림 원본 — 공개 저장소에 올리지 않습니다.
+# 배포는 잠금 묶음 past.enc · enc/*.enc 로만.
+_src/
+img/
+_scratch/
+__pycache__/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
