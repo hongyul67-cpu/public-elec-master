@@ -10,15 +10,28 @@
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 첫 화면 · 배우기(과목별 단원은 작업 중) |
+| `index.html` | 첫 화면 · 기출 CBT 바로가기 · 과목별 배우기 카드 |
+| `learn.html` · `learn/` | 과목별 배우기 — 개념 카드·그림 → 장 확인 문제 → 과목 종합 20문항 (`learn.html#em`, `#em/03`) |
 | `past.html` | 기출 CBT — 책 네 권, 잠금(past.enc · enc/) |
 | `build_lock.py` | `_src/*.js`(평문, 커밋 금지) → past.enc 굽기 · `--check` 검사 · `--plain` 미리보기 |
 | `rubric.json` | 결과수집이 세특 문장·성취수준을 만들 때 쓰는 평가 루브릭 |
 
 ## 고칠 곳
 
-`index.html` 위쪽의 `LEARN`(개념 카드)과 `QUESTIONS`(문항) 두 배열만 고치면 됩니다.
-그 아래 코드는 대개 건드리지 않습니다.
+- **배우기** : `learn.html`(보여 주는 틀) + `learn/<과목>.js`(내용). 과목 파일은 그 과목 행만 고칩니다.
+
+  | 파일 | 과목 | 작업표 행 |
+  |---|---|---|
+  | `learn/em.js` | 전기자기학 (8장 · 카드 39 · 확인 문제 44 · 그림 9) | pe-learn-em |
+  | `learn/circuit.js` | 회로이론 | pe-learn-circuit |
+  | `learn/machine.js` | 전기기기 | pe-learn-machine |
+  | `learn/power.js` | 전력공학 | pe-learn-power |
+  | `learn/control.js` · `learn/kec.js` | 제어공학 · KEC | pe-learn-control-kec |
+
+  파일 모양·수식 표기는 `learn/_pe.js` 머리말, 본보기는 `learn/em.js`. 비어 있는 과목은 「준비 중」으로 보입니다.
+  `index.html` 의 과목 카드는 이 파일들을 읽어 저절로 만들어집니다(숫자를 손으로 고치지 않음).
+- 배우기는 **잠금 밖(공개)** — 내용은 모두 새로 쓴 설명·자작 문항이고, 책 문장·문항은 옮기지 않습니다.
+  화면이 보기를 섞으므로 해설에 보기 번호를 쓰지 않습니다.
 
 ## 원자료
 

@@ -74,270 +74,39 @@
     <div class="body">책 네 권의 공기업 전기직 전공 기출을 과목별·기관별·장별로 풀어요. 🔒 이번 주 코드나 선생님 암호로 열립니다.</div>
   </a>
 
-  <div class="tabs">
-    <button class="tab on" data-view="learn">📖 배우기</button>
-    <button class="tab"    data-view="practice">✏️ 연습 8문항</button>
-    <button class="tab"    data-view="exam">🏁 종합시험 20문항</button>
-    <button class="tab"    data-view="wrong">📕 오답노트</button>
-  </div>
-
-  <div id="view"></div>
+  <!-- 과목별 배우기 (pe-learn-em, 2026-12-19). 카드 목록은 learn/<과목>.js 를 읽어 저절로 만들어집니다. -->
+  <h2 style="font-size:17px;margin:18px 2px 8px">📖 과목별 배우기 <span class="sub" style="font-weight:400">— 개념 카드 → 장 확인 문제 → 종합 확인</span></h2>
+  <div id="learnList"></div>
 </div>
 
+<script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
+<script src="learn/_pe.js"></script>
+<script src="learn/em.js"></script>
+<script src="learn/circuit.js"></script>
+<script src="learn/machine.js"></script>
+<script src="learn/power.js"></script>
+<script src="learn/control.js"></script>
+<script src="learn/kec.js"></script>
 <script>
-/* ══════════════════════════════════════════════════════════════
-   공기업 전기직 마스터
-   규약: https://github.com/hongyul67-cpu/links/blob/master/CONVENTIONS.md
-   고칠 곳은 아래 LEARN / QUESTIONS 두 배열뿐입니다.
-   ══════════════════════════════════════════════════════════════ */
-
-/* ── 1) 배우기 — 정답을 다 보여 주는 단계. 테스트보다 반드시 앞에 ── */
-const LEARN = [
-  { unit:'1단원', t:'첫 번째 개념', body:
-    '교과서 표현을 그대로 쓰고, 필요하면 짧은 보충만 덧붙입니다. ' +
-    '핵심어는 <span class="kw">이렇게</span> 강조합니다.' },
-  { unit:'1단원', t:'두 번째 개념', body:
-    '그림이 필요하면 <b>SVG 를 직접 그려</b> 넣습니다(외부 이미지 링크는 깨집니다).' },
-];
-
-/* ── 2) 문항 — a 는 정답 보기의 번호(0부터) ──
-      ⚠ 발문·보기·해설 어디에도 정답을 흘리지 말 것.
-        캡션("절단선을 보고 고르시오")이 답을 알려 주는 사고가 실제로 있었습니다. */
-const QUESTIONS = [
-  { unit:'1단원',
-    q:'여기에 발문을 씁니다. 한 값만 가리키도록 씁니다.',
-    ch:['보기 1','보기 2','보기 3','보기 4'],
-    a:1,
-    ex:'왜 그 답인지 — 학생이 혼자 읽고 이해할 만큼.' },
-  { unit:'1단원',
-    q:'두 번째 문항.',
-    ch:['보기 1','보기 2','보기 3','보기 4'],
-    a:0,
-    ex:'해설.' },
-];
-
-/* ── 3) 설정 ── */
-const CFG = {
-  practiceN : 8,     // 연습 문항 수
-  examN     : 20,    // 종합시험 문항 수 (규약)
-  storeKey  : 'public-elec-master_v1',
-};
-
-/* ══════════════ 여기부터는 대개 손대지 않습니다 ══════════════ */
-
-const $  = s => document.querySelector(s);
-const el = (h) => { const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstElementChild; };
-const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-
-const ST = load();
-function load(){
-  try{ return Object.assign({wrong:[],done:{}}, JSON.parse(localStorage.getItem(CFG.storeKey)||'{}')); }
-  catch(e){ return {wrong:[],done:{}}; }
-}
-function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(ST)); }catch(e){} }
-
-let quiz = null;          // 지금 풀고 있는 세트
-let lastResult = null;    // 제출용 결과
-
-/* ── 화면 전환 ── */
-document.querySelectorAll('.tab').forEach(t=>{
-  t.onclick = ()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
-    t.classList.add('on');
-    render(t.dataset.view);
-  };
-});
-
-function render(view){
-  const v = $('#view');
-  v.innerHTML = '';
-  if(view==='learn')    return renderLearn(v);
-  if(view==='practice') return startQuiz(v,'practice');
-  if(view==='exam')     return startQuiz(v,'exam');
-  if(view==='wrong')    return renderWrong(v);
-}
-
-/* ── 배우기 ── */
-function renderLearn(v){
-  LEARN.forEach(c=>{
-    v.appendChild(el(`<div class="card">
-      <span class="pill">${c.unit||''}</span>
-      <h3>${c.t}</h3>
-      <div class="body">${c.body}</div>
-    </div>`));
+/* 첫 화면 — 과목 카드는 learn/*.js 에서 읽어 만듭니다. 과목 내용은 각 과목 파일(그 행)만 고칩니다. */
+(function(){
+  const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const box = document.getElementById('learnList');
+  let nL = 0, nQ = 0;
+  PE.subjects.forEach(s=>{
+    nL += s.learn.length; nQ += s.q.length;
+    const ready = s.learn.length > 0;
+    const a = document.createElement('a');
+    a.className = 'card'; a.href = 'learn.html#' + s.id;
+    a.style.cssText = 'display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit' + (ready ? '' : ';opacity:.55');
+    a.innerHTML = `<span style="font-size:26px">${s.icon||'📖'}</span>
+      <span><b style="font-size:16px">${esc(s.name)}</b><br>
+      <span class="muted">${ready ? `${s.chapters.length}개 장 · 개념 카드 ${s.learn.length} · 확인 문제 ${s.q.length}` : '준비 중'}</span></span>
+      <span class="muted" style="margin-left:auto">${ready ? '배우기 →' : ''}</span>`;
+    box.appendChild(a);
   });
-  v.appendChild(el(`<div class="card row">
-    <b>다 읽었으면</b>
-    <button class="btn btn-primary" id="goPractice">✏️ 연습 ${CFG.practiceN}문항 풀어보기</button>
-  </div>`));
-  $('#goPractice').onclick = ()=>document.querySelector('[data-view="practice"]').click();
-}
-
-/* ── 문제 풀이 ──
-   연습  : 고르는 즉시 정답·해설 공개, 점수 실시간, 연출 있음
-   종합  : 아무것도 알려주지 않음, 점수 감춤, 연출 없음 (규약 2)  */
-function startQuiz(v, mode){
-  const n = mode==='exam' ? CFG.examN : CFG.practiceN;
-  quiz = { mode, i:0, correct:0, picks:[],
-           list: shuffle(QUESTIONS.slice()).slice(0, Math.min(n, QUESTIONS.length)),
-           startTime: Date.now() };
-  if(!quiz.list.length){ v.appendChild(el('<div class="empty">문항이 아직 없습니다.</div>')); return; }
-  drawQ(v);
-}
-
-function drawQ(v){
-  const q = quiz.list[quiz.i];
-  const isExam = quiz.mode==='exam';
-  v.innerHTML='';
-  v.appendChild(el(`<div class="progress"><i style="width:${quiz.i/quiz.list.length*100}%"></i></div>`));
-  const card = el(`<div class="card">
-      <div class="qnum">${quiz.i+1} / ${quiz.list.length}
-        ${isExam ? '<span class="pill" style="margin-left:6px">채점은 마지막에</span>'
-                 : `<span class="pill" style="margin-left:6px">${quiz.correct}개 맞힘</span>`}</div>
-      <div class="qtext">${q.q}</div>
-      <div id="chs"></div>
-      <div id="exp"></div>
-    </div>`);
-  v.appendChild(card);
-
-  const chs = card.querySelector('#chs');
-  q.ch.forEach((c,idx)=>{
-    const b = el(`<button class="choice">${idx+1}. ${c}</button>`);
-    b.onclick = ()=>pick(v, idx, b);
-    chs.appendChild(b);
-  });
-}
-
-function pick(v, idx, btn){
-  const q = quiz.list[quiz.i];
-  const ok = idx === q.a;
-  quiz.picks.push({q, pick:idx, ok});
-  if(ok) quiz.correct++;
-  else   pushWrong(q, idx);
-
-  if(quiz.mode==='exam'){                 // 종합시험 — 아무 표시 없이 다음으로
-    quiz.i++;
-    if(quiz.i >= quiz.list.length) return finish(v);
-    return drawQ(v);
-  }
-
-  /* 연습 — 정답·해설 즉시 공개 + 연출 */
-  document.querySelectorAll('.choice').forEach((b,i)=>{
-    b.disabled = true;
-    if(i===q.a) b.classList.add('correct');
-    if(i===idx) b.classList.add('picked', ok?'correct':'wrong');
-  });
-  try{ if(window.FX) ok ? FX.ok(btn) : FX.no(btn); }catch(e){ console.warn('FX', e); }
-
-  const exp = document.querySelector('#exp');
-  exp.appendChild(el(`<div class="explain"><b>${ok?'맞았습니다':'정답은 '+(q.a+1)+'번'}</b><br>${q.ex||''}</div>`));
-  const next = el(`<div class="row" style="margin-top:12px">
-      <button class="btn btn-primary">${quiz.i+1>=quiz.list.length?'결과 보기':'다음 문제 →'}</button></div>`);
-  exp.appendChild(next);
-  next.querySelector('button').onclick = ()=>{
-    quiz.i++;
-    if(quiz.i >= quiz.list.length) return finish(v);
-    drawQ(v);
-  };
-}
-
-function pushWrong(q, pick){
-  ST.wrong = ST.wrong.filter(w => w.q !== q.q);
-  ST.wrong.unshift({ unit:q.unit||'', q:q.q, ch:q.ch, a:q.a, pick, ex:q.ex||'', at:Date.now() });
-  ST.wrong = ST.wrong.slice(0, 100);
-  save();
-}
-
-/* ── 끝난 뒤 ── */
-function finish(v){
-  const n   = quiz.list.length;
-  const pct = Math.round(quiz.correct / n * 100);
-  const sec = Math.round((Date.now() - quiz.startTime)/1000);
-  const part = quiz.mode==='exam' ? '종합시험' : '연습';
-
-  v.innerHTML = '';
-  v.appendChild(el(`<div class="card" style="text-align:center">
-      <div class="score">${pct}점</div>
-      <div class="muted">${n}문항 중 ${quiz.correct}개 정답 · ${Math.floor(sec/60)}분 ${sec%60}초</div>
-      <div id="rankBox" style="margin-top:12px"></div>
-      <div id="rSubmitAnchor" style="margin-top:12px"></div>
-    </div>`));
-
-  /* 오답노트 — 종합시험은 여기서 처음으로 정답을 본다 */
-  const bad = quiz.picks.filter(p=>!p.ok);
-  if(bad.length){
-    v.appendChild(el('<div class="card"><h3>📕 틀린 문제</h3></div>'));
-    bad.forEach(p=>{
-      v.appendChild(el(`<div class="card">
-        <span class="pill">${p.q.unit||''}</span>
-        <div class="qtext">${p.q.q}</div>
-        <div class="muted">내가 고른 답 : ${p.pick+1}. ${p.q.ch[p.pick]}</div>
-        <div style="color:var(--ok);font-weight:700">정답 : ${p.q.a+1}. ${p.q.ch[p.q.a]}</div>
-        <div class="explain">${p.q.ex||''}</div>
-      </div>`));
-    });
-  }
-
-  /* 제출을 먼저 붙입니다 — 연출·계급에서 오류가 나도 제출 버튼은 살아 있어야 합니다.
-     (실제로 소리 재생이 막힌 환경에서 FX 가 던진 오류에 제출 버튼이 통째로 사라진 적이 있습니다) */
-  mountSubmit(pct, quiz.correct, n, sec, part, bad);
-
-  try{
-    if(window.FX && pct>=60){
-      FX.banner({ title: pct>=90?'훌륭합니다!':'통과!', sub:`${part} ${pct}점`,
-                  stars: FX.starsFor ? FX.starsFor(pct) : 0 });
-    }
-  }catch(e){ console.warn('FX', e); }
-  try{
-    if(window.Rank){
-      const res = Rank.award(pct, { mode:`공기업 전기직 마스터 — ${part}` });   // RP 정산
-      $('#rankBox').innerHTML = Rank.resultBox(res);                     // 문자열 HTML 을 돌려줍니다
-    }
-  }catch(e){ console.warn('Rank', e); }
-}
-
-/* ── 결과 제출 (규약 1) ──
-   mode 는 파트마다 다르게, wrong 은 번호가 아니라 "무엇을 틀렸는지" */
-function mountSubmit(pct, correct, total, sec, part, bad){
-  lastResult = {
-    mode   : `공기업 전기직 마스터 — ${part}`,
-    score  : pct, correct, total,
-    wrong  : bad.map(p => `${p.q.unit||''} ${p.q.q.slice(0,24)}… → 정답 ${p.q.a+1}번`),
-    durationSec : sec,
-  };
-  const anchor = $('#rSubmitAnchor');
-  if(!(window.ResultCollector && ResultCollector.attach) || !anchor) return;
-  const btn = ResultCollector.attach(anchor, ()=>lastResult, {
-    id:'rcBtn', className:'btn btn-primary',
-    mode: lastResult.mode,
-    extra: [`공기업 전기직 마스터 ${part} ${pct}점`],
-  });
-  if(btn){ btn.style.width='100%'; btn.textContent = `📤 [${part}] 결과 제출`; }
-}
-
-/* ── 오답노트 (쌓인 것) ── */
-function renderWrong(v){
-  if(!ST.wrong.length){
-    v.appendChild(el('<div class="empty">🗒️ 아직 오답이 없어요!<br>연습이나 종합시험을 풀면 여기에 모입니다.</div>'));
-    return;
-  }
-  v.appendChild(el(`<div class="card row">
-      <b>${ST.wrong.length}문항</b>
-      <button class="btn" id="clrWrong">비우기</button></div>`));
-  $('#clrWrong').onclick = ()=>{ ST.wrong=[]; save(); render('wrong'); };
-  ST.wrong.forEach(w=>{
-    v.appendChild(el(`<div class="card">
-      <span class="pill">${w.unit}</span>
-      <div class="qtext">${w.q}</div>
-      <div class="muted">내가 고른 답 : ${w.pick+1}. ${w.ch[w.pick]}</div>
-      <div style="color:var(--ok);font-weight:700">정답 : ${w.a+1}. ${w.ch[w.a]}</div>
-      <div class="explain">${w.ex}</div>
-    </div>`));
-  });
-}
-
-$('#hdSub').textContent = `문항 ${QUESTIONS.length} · 개념 ${LEARN.length}`;
-render('learn');
+  document.getElementById('hdSub').textContent = `개념 카드 ${nL} · 확인 문제 ${nQ}`;
+})();
 </script>
 
 <!-- 공용 위젯 — 순서 그대로 두세요 (규약 1 · 3 · 3-1) -->
