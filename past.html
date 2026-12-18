@@ -698,7 +698,7 @@ function homeNew(){
            {value:rounds.length?rounds.length+'회':'–',label:'기출 회차',sub:nQ?nQ+'문항':''}]
       .concat(bests.length?[{value:Math.max(...bests)+'점',label:'회차 실전 최고'}]:[])
       .concat(rk&&rk.tier?[{value:rk.tier.full||rk.tier.name,label:'내 계급',sub:(rk.rp||0)+' RP'}]:[]),
-    notice:'<b>책 네 권</b> — '+GROUPS.map(g=>g.icon+' '+g.title).join(' · ')+'. 오래된 회차는 지금 출제기준과 다를 수 있어요. '+
+    notice:'<b>책 네 권</b> — '+GROUPS.map(g=>g.icon+' '+g.title).join(' · ')+'. 복원 기출이라 실제 시험과 조금 다를 수 있어요. '+
       '<b>📖 풀이 보기</b>로 정답과 해설을 먼저 읽고 → <b>✏️ 연습</b>으로 한 문제씩 풀어 본 뒤 → <b>🧪 실전</b>으로 시간을 재며(1문항 1분) 풀어 봐요.',
     lock: EX
       ? {open:true,title:`기출 ${EX.length}회 ${EX.reduce((a,e)=>a+e.questions.length,0)}문항 열림`}
