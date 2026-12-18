@@ -28,7 +28,7 @@
   | `learn/power.js` | 전력공학 | pe-learn-power |
   | `learn/control.js` · `learn/kec.js` | 제어공학 · KEC | pe-learn-control-kec |
 
-  파일 모양·수식 표기는 `learn/_pe.js` 머리말, 본보기는 `learn/em.js`. 비어 있는 과목은 「준비 중」으로 보입니다.
+  파일 모양·수식 표기는 `learn/pe.js` 머리말, 본보기는 `learn/em.js`. 비어 있는 과목은 「준비 중」으로 보입니다.
   `index.html` 의 과목 카드는 이 파일들을 읽어 저절로 만들어집니다(숫자를 손으로 고치지 않음).
 - 배우기는 **잠금 밖(공개)** — 내용은 모두 새로 쓴 설명·자작 문항이고, 책 문장·문항은 옮기지 않습니다.
   화면이 보기를 섞으므로 해설에 보기 번호를 쓰지 않습니다.
