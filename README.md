@@ -1,10 +1,28 @@
 # 공기업 전기직 마스터
 
-공기업 전기직(전기 전공) 필기 대비 — 기출 CBT(잠금) + 과목별 배우기.
+공기업 전기직(전기 전공) 필기 대비 — 6과목 배우기, 공식·단위 게임, 컴퓨터 기반 시험(CBT)으로 연습합니다.
 
 - 주소 : https://hongyul67-cpu.github.io/public-elec-master/
 - 대상 : 3학년 공기업 전기직 취업 준비(전기자기학·전기기기·회로이론·전력공학·제어공학·KEC)
 - 만든 날 : 2026-12-18
+
+## 학습 순서
+
+1. [배우기](https://hongyul67-cpu.github.io/public-elec-master/learn.html)에서 6과목 48개 장의 개념 카드 205개와 그림 49개를 살펴보고, 확인 문제 244개로 이해도를 점검합니다.
+2. [게임](https://hongyul67-cpu.github.io/public-elec-master/game.html)에서 공식 짝 맞추기와 단위 환산을 각 8문제씩 연습합니다. 역률, 전압강하, 퍼센트 임피던스 계산기도 있습니다.
+3. [기출·예상문제](https://hongyul67-cpu.github.io/public-elec-master/past.html)는 주간 학생 코드나 교사 코드로 엽니다. 풀이 보기, 연습, 실전, 종합시험, 오답 복습을 이용할 수 있습니다.
+
+## 잠금 문항 현황
+
+2026년 12월 19일 기준 37회차 1,975문항과 그림 239장을 암호화했습니다. 원서의 문제 번호 기준으로 집계하여 장별로 다시 실린 문항도 각각 셉니다. 원문 조건과 정답표가 맞지 않는 경우에는 보완한 내용과 이유를 풀이에서 확인할 수 있습니다.
+
+| 교재 | 회차 | 문항 |
+|---|---|---:|
+| 위포트 | W1~W11 | 600 |
+| 에듀윌 전력·발전 | E1~E8 | 430 |
+| 에듀윌 철도·교통·에너지 | R1~R8 | 350 |
+| 서원각 전기일반 | S1~S10 | 595 |
+| 합계 | 37 | 1,975 |
 
 ## 구성
 
@@ -12,6 +30,7 @@
 |---|---|
 | `index.html` | 첫 화면 · 기출 CBT 바로가기 · 과목별 배우기 카드 |
 | `learn.html` · `learn/` | 과목별 배우기 — 개념 카드·그림 → 장 확인 문제 → 과목 종합 20문항 (`learn.html#em`, `#em/03`) |
+| `game.html` · `game.js` · `game.css` | 공식 짝 맞추기, 단위 환산, 계산기 |
 | `past.html` | 기출 CBT — 책 네 권, 잠금(past.enc · enc/) |
 | `build_lock.py` | `_src/*.js`(평문, 커밋 금지) → past.enc 굽기 · `--check` 검사 · `--plain` 미리보기 |
 | `rubric.json` | 결과수집이 세특 문장·성취수준을 만들 때 쓰는 평가 루브릭 |
@@ -23,12 +42,12 @@
   | 파일 | 과목 | 작업표 행 |
   |---|---|---|
   | `learn/em.js` | 전기자기학 (8장 · 카드 39 · 확인 문제 44 · 그림 9) | pe-learn-em |
-  | `learn/circuit.js` | 회로이론 | pe-learn-circuit |
-  | `learn/machine.js` | 전기기기 | pe-learn-machine |
-  | `learn/power.js` | 전력공학 | pe-learn-power |
-  | `learn/control.js` · `learn/kec.js` | 제어공학 · KEC | pe-learn-control-kec |
+  | `learn/circuit.js` | 회로이론 (8장 · 카드 38 · 확인 문제 40 · 그림 8) | pe-learn-circuit |
+  | `learn/machine.js` | 전기기기 (8장 · 카드 32 · 확인 문제 40 · 그림 8) | pe-learn-machine |
+  | `learn/power.js` | 전력공학 (8장 · 카드 32 · 확인 문제 40 · 그림 8) | pe-learn-power |
+  | `learn/control.js` · `learn/kec.js` | 제어공학 · KEC (각 8장 · 카드 32 · 확인 문제 40 · 그림 8) | pe-learn-control-kec |
 
-  파일 모양·수식 표기는 `learn/pe.js` 머리말, 본보기는 `learn/em.js`. 비어 있는 과목은 「준비 중」으로 보입니다.
+  파일 모양·수식 표기는 `learn/pe.js` 머리말, 본보기는 `learn/em.js`.
   `index.html` 의 과목 카드는 이 파일들을 읽어 저절로 만들어집니다(숫자를 손으로 고치지 않음).
 - 배우기는 **잠금 밖(공개)** — 내용은 모두 새로 쓴 설명·자작 문항이고, 책 문장·문항은 옮기지 않습니다.
   화면이 보기를 섞으므로 해설에 보기 번호를 쓰지 않습니다.
