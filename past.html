@@ -304,7 +304,7 @@ let LOCK_INFO=null, ENC_CK=null;
 const isTeacherInfo=i=>!!(i&&i.role==='teacher'&&(i.ms||i.codes));
 const weekNow=()=>{ if(!isTeacherInfo(LOCK_INFO)) return Promise.resolve(null); const mon=mondayOf(new Date());
   return LOCK_INFO.ms?weekCode(LOCK_INFO.ms,mon):Promise.resolve(LOCK_INFO.codes[isoOf(mon)]||null); };
-const semNote=()=>LOCK_INFO&&LOCK_INFO.sem?LOCK_INFO.sem+'학기 교사 코드로 열림':'선생님 암호로 열었을 때만 보여요';
+const semNote=()=>LOCK_INFO&&LOCK_INFO.sem?(LOCK_INFO.sub?'서브 마스터':LOCK_INFO.sem+'학기 교사 코드')+'로 열림':'선생님 암호로 열었을 때만 보여요';
 window.__weekCodeNow=weekNow;   // 결과 화면(공용 cbt-exam.js)에 「이번 주 학생 코드」 한 줄 — 교사로 열었을 때만 8자리, 아니면 null
 const ENC_CACHE={};
 
